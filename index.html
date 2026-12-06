@@ -475,7 +475,7 @@ const PRODUCTS=[
 ];
 /* ====================== */
 const $=id=>document.getElementById(id);
-const money=v=>v.toLocaleString("fr-FR")+" "+CONFIG.currency;
+const money=v=>v.toLocaleString("fr-FR").replace(/\s/g,"\u00a0")+" "+CONFIG.currency;
 const wa=t=>"https://wa.me/"+CONFIG.phone+(t?"?text="+encodeURIComponent(t):"");
 let cat="Tout",cart={},bud=0;
 $("shop").textContent=CONFIG.shop;document.title=CONFIG.shop+" – Mode Homme, chaussures, téléphones";
@@ -630,7 +630,7 @@ st.innerHTML=items.map(function(p){return '<img class="sl" src="'+IMG[p.imgs[0]]
 document.getElementById("shd").innerHTML=items.map(function(_,i){return '<i data-i="'+i+'"></i>'}).join("");
 document.getElementById("mqi").innerHTML=("<span>Shop Smart, Live Better</span><span>Mode Homme</span><span>Sandales dès 10 000 FCFA</span><span>Livraison à Abidjan et en Côte d’Ivoire</span><span>Paiement après confirmation</span>").repeat(2);
 var imgs=st.querySelectorAll(".sl"),dots=document.querySelectorAll("#shd i"),bar=document.getElementById("shbar"),cur=-1,t=null,paused=false;
-function money2(v){return v.toLocaleString("fr-FR")+" "+CONFIG.currency}
+function money2(v){return v.toLocaleString("fr-FR").replace(/\s/g,"\u00a0")+" "+CONFIG.currency}
 function show(i){
   i=(i+items.length)%items.length;var p=items[i];
   tx.classList.add("out");
