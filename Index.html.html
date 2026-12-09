@@ -1,0 +1,151 @@
+<!-- Catalogue BELIEVE : à coller dans index.html à l’endroit voulu (remplace la section « sandales »).
+     Photos attendues dans le dossier "images" du dépôt GitHub. -->
+<section class="bb-cat" id="catalogue">
+  <nav class="bb-chips" id="bb-chips" aria-label="Catégories"></nav>
+  <div id="bb-sections"></div>
+</section>
+
+<style>
+.bb-cat{--bb-night:#0B1F4B;--bb-royal:#1D4ED8;--bb-gold:#C9A227;max-width:1100px;margin:0 auto;padding:24px 16px}
+.bb-chips{display:flex;gap:8px;padding:0 0 20px;overflow-x:auto;scrollbar-width:none}
+.bb-chips a{flex:none;padding:8px 14px;border:1px solid var(--bb-gold);border-radius:999px;color:inherit;font-size:.9rem;font-weight:600;text-decoration:none;white-space:nowrap}
+.bb-chips a:hover{background:var(--bb-gold);color:var(--bb-night)}
+.bb-block{margin:0 0 36px;scroll-margin-top:72px}
+.bb-block h2{margin:0 0 16px;font-size:1.5rem}
+.bb-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:760px){.bb-grid{grid-template-columns:repeat(4,1fr);gap:16px}}
+.bb-card{display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:#fff;color:var(--bb-night)}
+.bb-main{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:#eef1f8}
+.bb-main.bb-contain{object-fit:contain}
+.bb-body{display:flex;flex:1;flex-direction:column;gap:6px;padding:10px 12px 12px}
+.bb-name{font-size:.95rem;font-weight:600;line-height:1.25}
+.bb-price{font-weight:700;color:var(--bb-royal)}
+.bb-colors{font-size:.8rem;line-height:1.35;color:#4a5878}
+.bb-thumbs{display:flex;gap:6px}
+.bb-thumbs:empty{display:none}
+.bb-thumbs button{width:38px;height:38px;padding:0;overflow:hidden;border:2px solid transparent;border-radius:8px;background:none;cursor:pointer}
+.bb-thumbs button[aria-pressed="true"]{border-color:var(--bb-gold)}
+.bb-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.bb-order{margin-top:auto;padding:10px;border-radius:8px;background:var(--bb-royal);color:#fff;font-weight:600;text-align:center;text-decoration:none}
+.bb-order:hover{background:var(--bb-night)}
+.bb-order:focus-visible,.bb-thumbs button:focus-visible,.bb-chips a:focus-visible{outline:2px solid var(--bb-gold);outline-offset:2px}
+</style>
+
+<script>
+(function () {
+  var WA = "https://wa.me/2250716672443", DIR = "images/";
+  var SHOW_PRIX = true; // false : affiche « Prix sur WhatsApp » partout
+  // n = nom, p = prix FCFA (absent = « Prix sur WhatsApp »), i = photos [fichier, coloris],
+  // t = texte, f = 1 pour photo large ou carrée
+  var CATS = [
+    {id:"sandales", titre:"Sandales", q:"Ma pointure : ", items:[
+      {n:"Claquette confort grise", p:4500, i:[["IMG_6111.jpeg","grise"]], t:"Semelle épaisse."},
+      {n:"Sabot araignée à breloque", p:7500, i:[["IMG_6113.jpeg","gris"]], t:"Existe en gris, rouge et noir.", f:1},
+      {n:"Sabot araignée relief", p:7500, i:[["IMG_6112.jpeg","noir"]], t:"Existe en noir et rouge."},
+      {n:"Sabot araignée à boucle", p:7500, i:[["IMG_6110.jpeg","rouge"]], t:"Existe en noir et rouge, noir et argent, rouge et camouflage.", f:1},
+      {n:"Tong confort bout fendu", p:7500, i:[["IMG_6109.jpeg","marron"]], t:"Existe en marron, beige, noir, rouge et gris."},
+      {n:"Sandale brides croisées", p:12500, i:[["IMG_6114.jpeg","camel"],["IMG_6108.jpeg","bleu marine"],["IMG_6107.jpeg","noir"],["IMG_6105.jpeg","marron"]]},
+      {n:"Claquette semelle camouflage", p:12500, i:[["IMG_6104.jpeg","noir"]], t:"Existe en noir, marron, vert et gris.", f:1},
+      {n:"Sandale double boucle liège", p:2500, i:[["double-boucle-groupe.jpg",""]], t:"Existe en noir, bordeaux et vert.", f:1},
+      {n:"Claquette scratch relief", p:2500, i:[["claquette-velcro-groupe.jpg",""]], t:"Existe en noir et vert.", f:1},
+      {n:"Sabot daim à boucle", p:3500, i:[["clog-daim-vert.jpg","vert"],["clog-daim-marron.jpg","marron"],["clog-daim-gris.jpg","gris"]], t:"Existe aussi en noir.", f:1},
+      {n:"Sandale scratch daim", p:3500, i:[["sandale-scratch-camel.jpg","camel"],["sandale-scratch-marron.jpg","marron"],["sandale-scratch-noir.jpg","noir"]], f:1},
+      {n:"Claquette à bande scratch", p:3500, i:[["claquette-scratch-groupe.jpg",""]], t:"Existe en gris, camel, gris clair et bleu nuit.", f:1},
+      {n:"Sandale brides croisées à plaque", p:4000, i:[["brides-plaque-jaune.jpg","jaune"],["brides-plaque-groupe.jpg",""]], t:"Existe en jaune, marron et noir.", f:1},
+      {n:"Claquette araignée", p:4000, i:[["claquette-araignee-blanc.jpg","blanc"],["claquette-araignee-bordeaux.jpg","bordeaux"],["claquette-araignee-noir.jpg","noir"],["claquette-araignee-bleu.jpg","bleu marine"]], f:1},
+      {n:"Sabot rouge n°95", p:5000, i:[["sabot-95-rouge.jpg",""]], t:"Motif voiture de course rouge et noir.", f:1},
+      {n:"Mules noires à boucle", i:[["mules-cuir-noir-boucle.jpg",""]], t:"Bout fermé, boucle argentée, clous sur le bord."},
+      {n:"Sandale noire brides croisées", i:[["sandale-cuir-noire-boucle.jpg",""]], t:"Brides croisées, boucle sur le côté.", f:1}
+    ]},
+    {id:"baskets", titre:"Baskets", q:"Ma pointure : ", items:[
+      {n:"Baskets blanc et bleu ciel", i:[["basket-bleu-blanc.jpg",""]], t:"Semelle épaisse vert clair."}
+    ]},
+    {id:"calbas", titre:"Calbas", q:"Ma taille : ", items:[
+      {n:"Boxers noir, rouge et blanc", i:[["calbas-noir-rouge-blanc.jpg",""]], t:"Ceinture large de couleur.", f:1},
+      {n:"Boxers à bande verte", i:[["calbas-bande-verte.jpg",""]], t:"Existe en noir, vert et blanc.", f:1},
+      {n:"Boxers longs noir et rouge", i:[["calbas-longs-noir-rouge.jpg",""]], t:"Coupe longue, ceinture noire.", f:1},
+      {n:"Boxers noir et gris", i:[["calbas-noir-gris.jpg",""]], t:"Existe en noir et gris.", f:1}
+    ]},
+    {id:"tenues", titre:"Tenues", q:"Ma taille : ", items:[
+      {n:"Débardeur noir imprimé + pantalon camouflage", i:[["tenue-debardeur-noir-camo.jpg",""]], f:1},
+      {n:"Débardeur blanc + jean cargo", i:[["tenue-debardeur-blanc-cargo.jpg",""]], f:1},
+      {n:"T-shirt bleu ciel + jean large", i:[["tenue-tshirt-bleu-jean.jpg",""]], f:1},
+      {n:"T-shirt beige imprimé + pantalon cargo camouflage", i:[["tenue-tshirt-beige-camo.jpg",""]], f:1},
+      {n:"T-shirt blanc imprimé + jean noir brodé", i:[["tenue-tshirt-blanc-jean-noir.jpg",""]], f:1}
+    ]},
+    {id:"hauts", titre:"Hauts", q:"Ma taille : ", items:[
+      {n:"Débardeurs imprimés", i:[["debardeurs-groupe.jpg",""]], t:"Existe en blanc, bleu marine, noir et marron.", f:1}
+    ]},
+    {id:"jeans-shorts", titre:"Jeans et shorts", q:"Ma taille : ", items:[
+      {n:"Jean slim déchiré", i:[["jean-dechire.jpg",""]], t:"Coupe slim, effet déchiré."},
+      {n:"Jean slim à empiècements", i:[["jean-empiecements.jpg",""]], t:"Coupe slim, délavé."},
+      {n:"Bermuda aspect cuir à fermoirs", i:[["bermuda-cuir-noir.jpg","noir"],["bermuda-cuir-rouge.jpg","rouge"]], f:1},
+      {n:"Bermuda large à cordon", i:[["bermuda-gris.jpg","gris"],["bermuda-noir.jpg","noir"],["bermuda-rose.jpg","rose"]], f:1}
+    ]},
+    {id:"pulls", titre:"Pulls", q:"Ma taille : ", items:[
+      {n:"Pull maille motif dragons", i:[["pull-dragons.jpg",""]], t:"Marron et beige."}
+    ]},
+    {id:"ceintures", titre:"Ceintures", q:"Ma taille : ", items:[
+      {n:"Ceinture boucle ovale dorée", i:[["ceinture-ovale-doree.jpg",""]], t:"Ceinture noire, boucle dorée.", f:1},
+      {n:"Ceinture boucle ovale argentée", i:[["ceinture-ovale-argent.jpg",""]], t:"Ceinture noire, boucle argentée.", f:1},
+      {n:"Ceinture boucle crocodile", i:[["ceinture-croco-doree.jpg",""]], t:"Ceinture noire, boucle dorée motif crocodile.", f:1},
+      {n:"Ceinture boucle tête sculptée", i:[["ceinture-tete-doree.jpg",""]], t:"Ceinture noire, boucle dorée.", f:1}
+    ]},
+    {id:"coques", titre:"Coques", q:"Mon modèle de téléphone : ", items:[
+      {n:"Coque cœur strass avec dragonne", i:[["coque-coeur-strass-groupe.jpg",""]], t:"Existe en bordeaux, rose et noir.", f:1},
+      {n:"Coque pliable lèvres strass", i:[["coque-levres-strass-groupe.jpg",""]], t:"Pour téléphone pliable. Existe en orange, violet, rose et argent.", f:1},
+      {n:"Coque chat perlé strass avec bracelet", i:[["coque-chat-strass-groupe.jpg",""]], t:"Existe en rose clair, noir, orange et rose vif.", f:1},
+      {n:"Coque MagSafe pour iPhone 17 Pro", i:[["coque-magsafe-groupe.jpg",""]], t:"Existe en gris, orange, bleu et noir.", f:1}
+    ]},
+    {id:"parfums", titre:"Parfums", q:"", items:[
+      {n:"Intense Noir, eau de parfum 100 ml", i:[["parfum-intense-noir.jpg",""]], f:1},
+      {n:"Suspenso pour homme, eau de parfum", i:[["parfum-suspenso.jpg",""]], t:"Avec spray assorti.", f:1},
+      {n:"Incidence pour homme, 20 ml", i:[["parfum-incidence.jpg",""]], f:1},
+      {n:"Sauvage, eau de parfum", i:[["parfum-sauvage.jpg",""]], f:1}
+    ]}
+  ];
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " "); }
+  var chips = document.getElementById("bb-chips"), root = document.getElementById("bb-sections");
+  CATS.forEach(function (cat) {
+    var link = document.createElement("a");
+    link.href = "#bb-" + cat.id; link.textContent = cat.titre; chips.appendChild(link);
+    var sec = document.createElement("section");
+    sec.className = "bb-block"; sec.id = "bb-" + cat.id;
+    sec.innerHTML = '<h2>' + cat.titre + '</h2><div class="bb-grid"></div>';
+    var grid = sec.querySelector(".bb-grid");
+    cat.items.sort(function (a, b) {
+      return ((a.p == null) - (b.p == null)) || ((a.p || 0) - (b.p || 0));
+    }).forEach(function (x) {
+      var multi = x.i.length > 1, showP = SHOW_PRIX && x.p != null, c = document.createElement("article");
+      c.className = "bb-card"; if (x.p != null) c.dataset.prix = x.p;
+      c.innerHTML = '<img class="bb-main' + (x.f ? ' bb-contain' : '') + '" loading="lazy" alt="">' +
+        '<div class="bb-body"><div class="bb-name">' + x.n + '</div>' +
+        '<div class="bb-price">' + (showP ? fmt(x.p) + ' FCFA' : 'Prix sur WhatsApp') + '</div>' +
+        '<div class="bb-colors"></div><div class="bb-thumbs"></div>' +
+        '<a class="bb-order" target="_blank" rel="noopener">Commander sur WhatsApp</a></div>';
+      var img = c.querySelector(".bb-main"), col = c.querySelector(".bb-colors"),
+          th = c.querySelector(".bb-thumbs"), a = c.querySelector(".bb-order");
+      function show(k) {
+        var it = x.i[k];
+        img.src = DIR + it[0];
+        img.alt = x.n + (it[1] ? " " + it[1] : "");
+        col.textContent = (multi && it[1] ? "Coloris : " + it[1] + ". " : "") +
+          (x.t || (multi ? "Existe aussi en d’autres coloris." : ""));
+        a.href = WA + "?text=" + encodeURIComponent("Bonjour, je veux commander : " + x.n +
+          (multi && it[1] ? " (" + it[1] + ")" : "") +
+          (showP ? " à " + fmt(x.p) + " FCFA." : ". Quel est le prix ?") + (cat.q ? " " + cat.q : ""));
+        th.querySelectorAll("button").forEach(function (b, j) { b.setAttribute("aria-pressed", j === k); });
+      }
+      if (multi) x.i.forEach(function (it, k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.setAttribute("aria-label", it[1] ? "Coloris " + it[1] : "Tous les coloris");
+        b.innerHTML = '<img src="' + DIR + it[0] + '" alt="">';
+        b.onclick = function () { show(k); };
+        th.appendChild(b);
+      });
+      grid.appendChild(c); show(0);
+    });
+    root.appendChild(sec);
+  });
+})();
+</script>
