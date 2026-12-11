@@ -1,0 +1,33 @@
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>BELIEVE – Gestion</title>
+<style>body{font:16px system-ui;margin:0;padding:16px;max-width:700px;margin:auto;background:#0e1430;color:#fff}input,select,textarea,button{font:inherit;width:100%;box-sizing:border-box;padding:10px;margin:4px 0;border-radius:8px;border:1px solid #56608f}button{background:#e8c36a;color:#111;font-weight:700}article{display:flex;gap:10px;background:#1b2350;padding:8px;border-radius:10px;margin:8px 0;align-items:center}img{width:56px;height:70px;object-fit:cover}article div{flex:1}article button{width:auto}[hidden]{display:none!important}</style>
+<h1>BELIEVE – Gestion</h1><p id="msg" role="status"></p>
+<section id="login"><input id="mail" type="email" placeholder="E-mail" autocomplete="username"><input id="pw" type="password" placeholder="Mot de passe" autocomplete="current-password"><button id="go">Se connecter</button></section>
+<main id="app" hidden>
+<button id="new">Ajouter un produit</button><button id="imp" hidden>Importer le catalogue actuel</button>
+<section id="edit" hidden><label>Nom<input id="n"></label><label>Catégorie<input id="c" list="cl"></label><datalist id="cl"></datalist><label>Prix FCFA<input id="p" type="number" min="0"></label><label>Ancien prix (promotion)<input id="o" type="number" min="0"></label><label>Quantité (vide = non suivie, 0 = masqué)<input id="stock" type="number" min="0"></label><label>Description<textarea id="d"></textarea></label><label>Nouvelles photos (remplacent les actuelles)<input id="f" type="file" accept="image/*" multiple></label><label><input id="visible" type="checkbox" style="width:auto"> Visible sur la boutique</label><button id="save">Enregistrer</button><button id="cancel">Annuler</button></section>
+<input id="q" placeholder="Rechercher un produit"><div id="list"></div><button id="bak">Télécharger une sauvegarde</button><button id="out">Se déconnecter</button></main>
+<iframe id="shop" src="index.html" hidden></iframe>
+<script src="config.js"></script><script>
+const $=i=>document.getElementById(i),say=t=>$("msg").textContent=t;let token,all=[],cur;
+async function api(path,o={}){const h={apikey:SB.key,...o.headers};if(token)h.Authorization="Bearer "+token;
+ const r=await fetch(SB.url+path,{...o,headers:h}),t=await r.text();if(!r.ok)throw Error(t);return t?JSON.parse(t):null}
+const send=(path,method,body)=>api(path,{method,headers:{"Content-Type":"application/json",Prefer:"return=representation"},body:body&&JSON.stringify(body)});
+const run=f=>async()=>{try{say("Patientez…");say("");await f()}catch(e){say("Erreur : "+e.message)}};
+const shop=x=>$("shop").contentWindow.eval(x);
+const src=k=>/^https?:/.test(k)?k:(shop("IMG")[k]||k);
+function draw(){const q=$("q").value.toLowerCase();$("list").replaceChildren(...all.filter(x=>x.n.toLowerCase().includes(q)).map(x=>{const a=document.createElement("article"),i=new Image(),t=document.createElement("div"),b=document.createElement("button"),s=document.createElement("button");
+ if(x.imgs[0])i.src=src(x.imgs[0]);t.textContent=x.n+" · "+(x.p??"sur demande")+(x.visible?"":" · masqué");b.textContent="Modifier";b.onclick=()=>open_(x);s.textContent="✕";s.setAttribute("aria-label","Supprimer");
+ s.onclick=run(async()=>{if(!confirm("Supprimer définitivement « "+x.n+" » ?"))return;await send("/rest/v1/products?id=eq."+x.id,"DELETE");await load()});a.append(i,t,b,s);return a}))}
+async function load(){all=await api("/rest/v1/products?select=*&order=id.desc");$("imp").hidden=all.length>0;$("cl").replaceChildren(...[...new Set(all.map(x=>x.c))].map(c=>new Option(c)));draw()}
+function open_(x){cur=x;["n","c","p","o","stock","d"].forEach(k=>$(k).value=x[k]??"");$("visible").checked=x.visible!==false;$("f").value="";$("edit").hidden=false;scrollTo(0,0)}
+$("go").onclick=run(async()=>{if(!SB.url)throw Error("config.js n’est pas encore rempli");const r=await send("/auth/v1/token?grant_type=password","POST",{email:$("mail").value,password:$("pw").value});token=r.access_token;
+ if(!(await api("/rest/v1/admins?select=user_id")).length){token=null;throw Error("ce compte n’est pas administrateur")}$("pw").value="";$("login").hidden=true;$("app").hidden=false;await load()});
+$("new").onclick=()=>open_({imgs:[]});$("cancel").onclick=()=>$("edit").hidden=true;$("q").oninput=draw;
+$("save").onclick=run(async()=>{const num=k=>$(k).value===""?null:+$(k).value,row={n:$("n").value.trim(),c:$("c").value.trim(),p:num("p"),o:num("o"),stock:num("stock"),d:$("d").value||null,visible:$("visible").checked};
+ if(!row.n||!row.c)throw Error("nom et catégorie obligatoires");$("save").disabled=true;
+ try{if($("f").files.length){row.imgs=[];for(const f of $("f").files){const name=crypto.randomUUID()+"."+f.name.split(".").pop();await api("/storage/v1/object/photos/"+name,{method:"POST",headers:{"Content-Type":f.type},body:f});row.imgs.push(SB.url+"/storage/v1/object/public/photos/"+name)}}
+ await send("/rest/v1/products"+(cur.id?"?id=eq."+cur.id:""),cur.id?"PATCH":"POST",row);$("edit").hidden=true;await load()}finally{$("save").disabled=false}});
+$("imp").onclick=run(async()=>{const rows=JSON.parse(shop("JSON.stringify(PRODUCTS.map(({id,n,c,p,o,imgs,...extra})=>({id,n,c,p,o:o??null,imgs,extra,d:(DET[id]||[])[1]||null})))"));await send("/rest/v1/products","POST",rows);await load();say(rows.length+" produits importés")});
+$("bak").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(all)],{type:"application/json"}));a.download="sauvegarde-believe.json";a.click()};
+$("out").onclick=()=>location.reload();
+</script></html>

@@ -541,5 +541,13 @@ $("tiles").innerHTML=TL.map(t=>`<button type="button" class="t${t[1]?"":" soonT"
 render();
 render();
 </script>
+<script src="config.js"></script>
+<script>
+if(window.SB&&SB.url&&window.top===window)fetch(SB.url+"/rest/v1/products?select=*&visible=eq.true&order=id",{headers:{apikey:SB.key}}).then(r=>r.ok?r.json():[]).then(rows=>{if(!rows.length)return;
+ PRODUCTS.splice(0,PRODUCTS.length,...rows.filter(x=>x.stock!==0).map(x=>{x.imgs.forEach(k=>{if(!IMG[k])IMG[k]=k});if(x.d){const a=DET[x.id]||[];a[1]=x.d.replace(/</g,"&lt;");DET[x.id]=a}return{...x.extra,id:x.id,n:x.n.replace(/</g,"&lt;"),c:x.c.replace(/[<"]/g,""),p:x.p,o:x.o,imgs:x.imgs}}));
+ const list=["Tout","Nouveautés","Homme","Promotions","Accessoires",...new Set(PRODUCTS.map(p=>p.c))];
+ $("chips").innerHTML=list.map(c=>`<button type="button" class="chip" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join("");
+ $("trend").innerHTML=mini([8,13,16,19,14,12]);$("picks").innerHTML=mini([9,17,10,15,18,11,...PRODUCTS.filter(p=>p.id>100&&p.p&&p.imgs.length).slice(-8).map(p=>p.id)]);$("drop").innerHTML=mini(PRODUCTS.filter(p=>p.c==="Drop privé").map(p=>p.id));render()}).catch(()=>{});
+</script>
 </body>
 </html>
