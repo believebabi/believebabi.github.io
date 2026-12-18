@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test connexion</title>
+</head>
+<body style="font-family:sans-serif;padding:20px">
+<h2>Test de connexion Supabase</h2>
+<p id="r">Test en cours…</p>
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+(async () => {
+  const r = document.getElementById("r");
+  try {
+    const db = supabase.createClient(window.SUPABASE_URL, window.SUPABASE_KEY);
+    const { count, error } = await db
+      .from("products")
+      .select("*", { count: "exact", head: true });
+    if (error) throw error;
+    r.textContent = "Connexion réussie. Produits dans la base : " + count;
+  } catch (e) {
+    r.textContent = "Échec : " + (e.message || e);
+  }
+})();
+</script>
+</body>
+</html>
